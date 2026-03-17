@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cliente Novo – LAO Digital</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blue: #3B3BDB;
+    --blue-light: #5a5ae8;
+    --red-err: #d0021b;
+    --text: #1a1a2e;
+    --text-light: #6b7280;
+    --border: #e5e7eb;
+    --bg-card: #ffffff;
+    --radius: 12px;
+  }
+
+  body {
+    font-family: 'Sora', sans-serif;
+    min-height: 100vh;
+    background: #f0f4ff;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Hero banner ── */
+  .hero {
+    width: 100%;
+    height: 220px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    object-position: center 30%;
+    display: block;
+  }
+  .hero::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(to bottom, rgba(0,0,0,.15) 0%, rgba(0,0,0,.45) 100%);
+  }
+
+  /* ── Card ── */
+  .card {
+    background: var(--bg-card);
+    border-radius: 20px 20px 16px 16px;
+    box-shadow: 0 8px 40px rgba(59,59,219,.10);
+    max-width: 900px;
+    width: calc(100% - 32px);
+    margin: -60px auto 48px;
+    padding: 36px 40px 40px;
+    position: relative;
+    z-index: 10;
+  }
+
+  .logo {
+    width: 64px; height: 64px;
+    border-radius: 16px;
+    box-shadow: 0 4px 14px rgba(59,59,219,.25);
+    display: block;
+    margin-bottom: 20px;
+    object-fit: cover;
+  }
+
+  h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 32px;
+    letter-spacing: -.02em;
+  }
+
+  /* ── Grid ── */
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px 32px;
+    margin-bottom: 24px;
+  }
+  .row.full { grid-template-columns: 1fr; }
+
+  @media(max-width: 640px) {
+    .row { grid-template-columns: 1fr; }
+    .card { padding: 24px 20px 32px; }
+    h1 { font-size: 1.4rem; }
+  }
+
+  /* ── Field ── */
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  label {
+    font-size: .85rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+  label span.req { color: var(--red-err); margin-left: 2px; }
+  label small {
+    font-weight: 400;
+    color: var(--text-light);
+    font-size: .78rem;
+    display: block;
+    margin-top: 2px;
+  }
+
+  input[type="text"],
+  textarea {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    font-family: 'Sora', sans-serif;
+    font-size: .92rem;
+    color: var(--text);
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+    background: #fff;
+  }
+  input[type="text"]::placeholder,
+  textarea::placeholder { color: #b0b7c3; }
+  input[type="text"]:focus,
+  textarea:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(59,59,219,.12);
+  }
+  input.error, .custom-select.error .select-trigger {
+    border-color: var(--red-err) !important;
+    box-shadow: 0 0 0 3px rgba(208,2,27,.08) !important;
+  }
+  textarea { resize: vertical; min-height: 110px; }
+
+  .err-msg {
+    display: none;
+    font-size: .78rem;
+    color: var(--red-err);
+    align-items: center;
+    gap: 4px;
+  }
+  .err-msg.visible { display: flex; }
+  .err-msg::before { content: '⚠'; font-size: .85rem; }
+
+  /* ── Custom Select ── */
+  .custom-select { position: relative; user-select: none; }
+
+  .select-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    background: #fff;
+    transition: border-color .2s, box-shadow .2s;
+    min-height: 46px;
+  }
+  .select-trigger:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(59,59,219,.12); }
+  .select-trigger.open { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(59,59,219,.12); border-radius: var(--radius) var(--radius) 0 0; }
+
+  .select-value {
+    font-family: 'Sora', sans-serif;
+    font-size: .92rem;
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    color: #b0b7c3;
+    flex: 1;
+  }
+  .select-value.has-value { color: var(--text); }
+
+  .arrow {
+    width: 18px; height: 18px; flex-shrink: 0;
+    transition: transform .25s;
+    color: var(--text-light);
+  }
+  .open .arrow { transform: rotate(180deg); }
+
+  .dropdown {
+    position: absolute; top: 100%; left: 0; right: 0;
+    background: #fff;
+    border: 1.5px solid var(--blue);
+    border-top: none;
+    border-radius: 0 0 var(--radius) var(--radius);
+    box-shadow: 0 8px 24px rgba(59,59,219,.12);
+    z-index: 100;
+    display: none;
+    max-height: 280px;
+    overflow: hidden;
+    flex-direction: column;
+  }
+  .dropdown.open { display: flex; }
+
+  .search-input {
+    padding: 10px 14px;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    font-family: 'Sora', sans-serif;
+    font-size: .85rem;
+    outline: none;
+    color: var(--text);
+    background: #fafafa;
+  }
+  .search-input::placeholder { color: #b0b7c3; }
+
+  .options-list {
+    overflow-y: auto;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .option {
+    padding: 9px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: .88rem;
+    font-weight: 600;
+    color: #fff;
+    text-align: center;
+    transition: opacity .15s, transform .1s;
+  }
+  .option:hover { opacity: .88; transform: scale(.99); }
+  .option.selected { outline: 3px solid rgba(0,0,0,.18); }
+  .option.hidden { display: none; }
+
+  /* tag badges inside trigger */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px 3px 9px;
+    border-radius: 99px;
+    font-size: .78rem;
+    font-weight: 600;
+    color: #fff;
+    line-height: 1.3;
+  }
+  .badge button {
+    background: none; border: none; cursor: pointer;
+    color: rgba(255,255,255,.8);
+    font-size: .85rem; padding: 0; line-height: 1;
+    display: flex; align-items: center;
+  }
+  .badge button:hover { color: #fff; }
+
+  /* ── Colors ── */
+  .c-orange  { background: #F97316; }
+  .c-gray    { background: #9CA3AF; }
+  .c-blue    { background: #0EA5E9; }
+  .c-red     { background: #EF4444; }
+  .c-pink    { background: #EC4899; }
+  .c-orange2 { background: #F97316; }
+  .c-green   { background: #22C55E; }
+  .c-green2  { background: #22C55E; }
+
+  .c-hotpink { background: #E91E8C; }
+  .c-purple  { background: #7C3AED; }
+  .c-ambar   { background: #F59E0B; }
+
+  /* ── File upload ── */
+  .file-drop {
+    border: 2px dashed var(--border);
+    border-radius: var(--radius);
+    padding: 28px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color .2s, background .2s;
+    background: #fafbff;
+  }
+  .file-drop:hover, .file-drop.dragover {
+    border-color: var(--blue);
+    background: #f0f4ff;
+  }
+  .file-drop p {
+    font-size: .88rem;
+    color: var(--text-light);
+  }
+  .file-drop p a { color: var(--blue); font-weight: 600; text-decoration: none; }
+  .file-drop p a:hover { text-decoration: underline; }
+  #file-input { display: none; }
+  .file-list { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .file-item {
+    display: flex; align-items: center; justify-content: space-between;
+    background: #f0f4ff; border-radius: 8px; padding: 7px 12px;
+    font-size: .82rem; color: var(--text);
+  }
+  .file-item button {
+    background: none; border: none; cursor: pointer;
+    color: var(--text-light); font-size: 1rem;
+  }
+  .file-item button:hover { color: var(--red-err); }
+
+  /* ── Submit ── */
+  .btn-submit {
+    width: 100%;
+    padding: 15px;
+    background: var(--blue);
+    color: #fff;
+    font-family: 'Sora', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: background .2s, transform .1s, box-shadow .2s;
+    margin-top: 32px;
+    letter-spacing: .01em;
+  }
+  .btn-submit:hover { background: var(--blue-light); box-shadow: 0 4px 16px rgba(59,59,219,.3); }
+  .btn-submit:active { transform: scale(.99); }
+  .btn-submit:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+
+  /* ── Toast ── */
+  .toast {
+    position: fixed; bottom: 28px; right: 28px;
+    background: #1a1a2e; color: #fff;
+    padding: 14px 22px;
+    border-radius: 12px;
+    font-size: .88rem;
+    font-weight: 500;
+    box-shadow: 0 8px 28px rgba(0,0,0,.2);
+    transform: translateY(80px);
+    opacity: 0;
+    transition: transform .35s, opacity .35s;
+    z-index: 9999;
+    max-width: 340px;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.success { border-left: 4px solid #22C55E; }
+  .toast.error   { border-left: 4px solid var(--red-err); }
+
+  /* ── Divider ── */
+  .divider { height: 1px; background: var(--border); margin: 8px 0 24px; }
+</style>
+</head>
+<body>
+
+<!-- Hero -->
+<div class="hero">
+  <img src="https://images.unsplash.com/photo-1600880292203-757bb62b4baf?crop=entropy&cs=srgb&fm=jpg&ixid=M3wyNTY3MTV8MHwxfHNlYXJjaHw2fHx2ZW5kYXN8ZW58MHx8fHwxNzYzMjQ0NjIwfDA&ixlib=rb-4.1.0&q=85&ngsw-bypass=1" alt="LAO Digital">
+</div>
+
+<!-- Card -->
+<div class="card">
+  <img class="logo" src="https://t9013403841.p.clickup-attachments.com/t9013403841/250b7704-d7c1-4325-aacb-a741743c060b/form-avatar.png" alt="LAO Digital">
+  <h1>Cliente Novo</h1>
+
+  <form id="form" novalidate>
+
+    <!-- Row 1: Nome + Serviços Contratados -->
+    <div class="row">
+      <div class="field" id="field-nome">
+        <label for="nome">Nome do Cliente<span class="req">*</span></label>
+        <input type="text" id="nome" name="nome" placeholder="Inserir texto">
+        <span class="err-msg" id="err-nome">Este campo é obrigatório.</span>
+      </div>
+
+      <div class="field" id="field-servicos">
+        <label>Quais os serviços Contratados<span class="req">*</span></label>
+        <div class="custom-select" id="select-servicos">
+          <div class="select-trigger" tabindex="0" id="trigger-servicos">
+            <span class="select-value" id="value-servicos">Selecionar opção...</span>
+            <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="dropdown" id="dropdown-servicos">
+            <input class="search-input" type="text" placeholder="Digite para pesquisar..." id="search-servicos">
+            <div class="options-list" id="options-servicos">
+              <div class="option c-orange"  data-value="Gestão de Tráfego"    data-color="#F97316">Gestão de Tráfego</div>
+              <div class="option c-gray"    data-value="Social Media"         data-color="#9CA3AF">Social Media</div>
+              <div class="option c-blue"    data-value="CRM"                  data-color="#0EA5E9">CRM</div>
+              <div class="option c-red"     data-value="Landing Page"         data-color="#EF4444">Landing Page</div>
+              <div class="option c-pink"    data-value="Site Institucional"   data-color="#EC4899">Site Institucional</div>
+              <div class="option c-orange2" data-value="Vídeo Institucional"  data-color="#F97316">Vídeo Institucional</div>
+              <div class="option c-orange2" data-value="Diária Podcast"       data-color="#F97316">Diária Podcast</div>
+              <div class="option c-green"   data-value="Consultoria"          data-color="#22C55E">Consultoria</div>
+              <div class="option c-green2"  data-value="Outros"               data-color="#22C55E">Outros</div>
+            </div>
+          </div>
+        </div>
+        <span class="err-msg" id="err-servicos">Este campo é obrigatório.</span>
+      </div>
+    </div>
+
+    <!-- Row 2: Tipo de serviço (half width) -->
+    <div class="row">
+      <div class="field" id="field-tipo">
+        <label>Tipo de serviço<span class="req">*</span></label>
+        <div class="custom-select" id="select-tipo">
+          <div class="select-trigger" tabindex="0" id="trigger-tipo">
+            <span class="select-value" id="value-tipo">Selecionar opção...</span>
+            <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="dropdown" id="dropdown-tipo">
+            <input class="search-input" type="text" placeholder="Digite para pesquisar..." id="search-tipo">
+            <div class="options-list" id="options-tipo">
+              <div class="option" style="background:#b0b7c3; color:#fff" data-value="–">–</div>
+              <div class="option c-hotpink" data-value="Recorrente"          data-color="#E91E8C">Recorrente</div>
+              <div class="option c-purple"  data-value="Pontual"             data-color="#7C3AED">Pontual</div>
+              <div class="option c-ambar"   data-value="Recorrente e Pontual" data-color="#F59E0B">Recorrente e Pontual</div>
+            </div>
+          </div>
+        </div>
+        <span class="err-msg" id="err-tipo">Este campo é obrigatório.</span>
+      </div>
+      <div></div><!-- spacer -->
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Observações (optional) -->
+    <div class="row full" style="margin-bottom:24px;">
+      <div class="field">
+        <label for="obs">
+          Observações
+          <small>Insira dados importantes que são relevantes para o time de produção</small>
+        </label>
+        <textarea id="obs" name="obs" placeholder="Inserir texto"></textarea>
+      </div>
+    </div>
+
+    <!-- Proposta Aceita (optional) -->
+    <div class="row full" style="margin-bottom:0;">
+      <div class="field">
+        <label>Proposta Aceita pelo cliente</label>
+        <div class="file-drop" id="file-drop">
+          <p>Solte seus arquivos aqui para <a href="#" id="file-link">fazer upload</a></p>
+          <input type="file" id="file-input" multiple accept=".pdf,.doc,.docx,.png,.jpg,.jpeg">
+          <div class="file-list" id="file-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <button type="submit" class="btn-submit" id="btn-submit">Enviar</button>
+  </form>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ─── Multi-select helper ─── */
+function initMultiSelect(selectId, triggerId, dropdownId, valueId, searchId, optionsId, multi=true) {
+  const trigger = document.getElementById(triggerId);
+  const dropdown = document.getElementById(dropdownId);
+  const valueEl = document.getElementById(valueId);
+  const searchEl = document.getElementById(searchId);
+  const optionsEl = document.getElementById(optionsId);
+  const options = optionsEl.querySelectorAll('.option');
+  let selected = [];
+
+  function render() {
+    if (selected.length === 0) {
+      valueEl.innerHTML = 'Selecionar opção...';
+      valueEl.classList.remove('has-value');
+    } else {
+      valueEl.classList.add('has-value');
+      valueEl.innerHTML = selected.map(s =>
+        `<span class="badge" style="background:${s.color}">${s.value}${multi?`<button type="button" data-val="${s.value}" title="Remover">×</button>`:''}</span>`
+      ).join('');
+      // remove buttons
+      valueEl.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          selected = selected.filter(x => x.value !== btn.dataset.val);
+          options.forEach(o => { if(o.dataset.value === btn.dataset.val) o.classList.remove('selected'); });
+          render();
+        });
+      });
+    }
+  }
+
+  trigger.addEventListener('click', () => {
+    dropdown.classList.toggle('open');
+    trigger.classList.toggle('open');
+    if (dropdown.classList.contains('open')) searchEl.focus();
+  });
+
+  trigger.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dropdown.classList.toggle('open'); trigger.classList.toggle('open'); }
+    if (e.key === 'Escape') { dropdown.classList.remove('open'); trigger.classList.remove('open'); }
+  });
+
+  document.addEventListener('click', e => {
+    if (!document.getElementById(selectId).contains(e.target)) {
+      dropdown.classList.remove('open');
+      trigger.classList.remove('open');
+    }
+  });
+
+  options.forEach(opt => {
+    opt.addEventListener('click', () => {
+      const val = opt.dataset.value;
+      const color = opt.dataset.color || '#333';
+      if (multi) {
+        if (selected.find(s => s.value === val)) {
+          selected = selected.filter(s => s.value !== val);
+          opt.classList.remove('selected');
+        } else {
+          selected.push({value:val, color});
+          opt.classList.add('selected');
+        }
+      } else {
+        selected = [{value:val, color}];
+        options.forEach(o => o.classList.remove('selected'));
+        opt.classList.add('selected');
+        dropdown.classList.remove('open');
+        trigger.classList.remove('open');
+      }
+      render();
+    });
+  });
+
+  searchEl.addEventListener('input', () => {
+    const q = searchEl.value.toLowerCase();
+    options.forEach(o => {
+      o.classList.toggle('hidden', !o.dataset.value.toLowerCase().includes(q));
+    });
+  });
+
+  searchEl.addEventListener('click', e => e.stopPropagation());
+
+  return {
+    getValues: () => selected.map(s => s.value),
+    clear: () => { selected=[]; options.forEach(o=>o.classList.remove('selected')); render(); }
+  };
+}
+
+const servicosSel = initMultiSelect('select-servicos','trigger-servicos','dropdown-servicos','value-servicos','search-servicos','options-servicos', true);
+const tipoSel     = initMultiSelect('select-tipo','trigger-tipo','dropdown-tipo','value-tipo','search-tipo','options-tipo', false);
+
+/* ─── File upload ─── */
+const fileDrop  = document.getElementById('file-drop');
+const fileInput = document.getElementById('file-input');
+const fileList  = document.getElementById('file-list');
+let uploadedFiles = [];
+
+document.getElementById('file-link').addEventListener('click', e => { e.preventDefault(); fileInput.click(); });
+
+fileInput.addEventListener('change', () => addFiles(fileInput.files));
+
+fileDrop.addEventListener('dragover', e => { e.preventDefault(); fileDrop.classList.add('dragover'); });
+fileDrop.addEventListener('dragleave', () => fileDrop.classList.remove('dragover'));
+fileDrop.addEventListener('drop', e => { e.preventDefault(); fileDrop.classList.remove('dragover'); addFiles(e.dataTransfer.files); });
+
+function addFiles(files) {
+  [...files].forEach(f => {
+    if (!uploadedFiles.find(x => x.name === f.name)) uploadedFiles.push(f);
+  });
+  renderFiles();
+}
+
+function renderFiles() {
+  fileList.innerHTML = uploadedFiles.map((f,i) =>
+    `<div class="file-item"><span>📎 ${f.name}</span><button type="button" data-i="${i}" title="Remover">✕</button></div>`
+  ).join('');
+  fileList.querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', () => { uploadedFiles.splice(+btn.dataset.i,1); renderFiles(); });
+  });
+}
+
+/* ─── Validation ─── */
+function setError(fieldId, errId, show) {
+  const field = document.getElementById(fieldId);
+  const err   = document.getElementById(errId);
+  if (!field || !err) return;
+  if (show) {
+    const inp = field.querySelector('input[type="text"],.select-trigger');
+    if (inp) inp.classList.add('error');
+    err.classList.add('visible');
+  } else {
+    const inp = field.querySelector('input[type="text"],.select-trigger');
+    if (inp) inp.classList.remove('error');
+    err.classList.remove('visible');
+  }
+}
+
+document.getElementById('nome').addEventListener('input', function() {
+  setError('field-nome','err-nome', this.value.trim() === '');
+});
+
+/* ─── Toast ─── */
+function showToast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast ${type} show`;
+  setTimeout(() => t.classList.remove('show'), 4000);
+}
+
+/* ─── Submit ─── */
+document.getElementById('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const nome     = document.getElementById('nome').value.trim();
+  const servicos = servicosSel.getValues();
+  const tipo     = tipoSel.getValues();
+
+  let valid = true;
+  if (!nome)            { setError('field-nome','err-nome',true);      valid = false; }
+  else                   setError('field-nome','err-nome',false);
+  if (!servicos.length) { setError('field-servicos','err-servicos',true); valid = false; }
+  else                   setError('field-servicos','err-servicos',false);
+  if (!tipo.length)     { setError('field-tipo','err-tipo',true);      valid = false; }
+  else                   setError('field-tipo','err-tipo',false);
+
+  if (!valid) return;
+
+  const btn = document.getElementById('btn-submit');
+  btn.disabled = true;
+  btn.textContent = 'Enviando...';
+
+  const obs = document.getElementById('obs').value;
+
+  // Build payload
+  const payload = {
+    nome_cliente: nome,
+    servicos_contratados: servicos,
+    tipo_servico: tipo[0] || '',
+    observacoes: obs,
+    arquivos: uploadedFiles.map(f => f.name)
+  };
+
+  // If there are files, use FormData; otherwise JSON
+  try {
+    let res;
+    if (uploadedFiles.length > 0) {
+      const fd = new FormData();
+      fd.append('data', JSON.stringify(payload));
+      uploadedFiles.forEach(f => fd.append('arquivos', f, f.name));
+      res = await fetch('https://n8n.laodigital.com.br/webhook/onboarding-lao-digital', { method:'POST', body: fd });
+    } else {
+      res = await fetch('https://n8n.laodigital.com.br/webhook/onboarding-lao-digital', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+    }
+
+    if (res.ok) {
+      showToast('✅ Formulário enviado com sucesso!', 'success');
+      document.getElementById('form').reset();
+      servicosSel.clear();
+      tipoSel.clear();
+      uploadedFiles = [];
+      renderFiles();
+    } else {
+      showToast('❌ Erro ao enviar. Tente novamente.', 'error');
+    }
+  } catch(err) {
+    showToast('❌ Falha na conexão. Verifique sua internet.', 'error');
+  }
+
+  btn.disabled = false;
+  btn.textContent = 'Enviar';
+});
+</script>
+</body>
+</html>
